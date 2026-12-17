@@ -10,6 +10,7 @@ Paste a tune in ABC or open a MusicXML file. Gaita Hero turns it into a scrollin
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e?logo=supabase&logoColor=white)
 ![Vitest](https://img.shields.io/badge/tests-Vitest%20%2B%20pgTAP-6e9f18?logo=vitest&logoColor=white)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
 ![The Gaita Hero player while it plays a tune](docs/images/player-desktop.png)
 
@@ -195,3 +196,7 @@ docs/images/             screenshots for this README
 - Branch names: `type/kebab-case`, for example `feat/song-library`.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/), for example `fix(player): keep the loop on time`.
 - Before you open a pull request, run `npm test`, `npm run db:test`, `npm run lint` and `npm run build`.
+
+## License
+
+Gaita Hero is open source under the [MIT License](LICENSE).
