@@ -28,6 +28,8 @@ type Props = {
   initialSource?: string;
   /** Key for the per-song mp3 offset. */
   songKey: string;
+  /** Shows the paste box and the file picker. Defaults to true. */
+  editable?: boolean;
 };
 
 type LoadResult = { score: ParsedScore | null; error: string | null };
@@ -84,7 +86,7 @@ const samePanel = (a: PanelInfo, b: PanelInfo): boolean =>
   a.count === b.count;
 
 /** The full practice player: tablature, side panel, controls and setting cards. Browser only. */
-export function Player({ initialSource, songKey }: Props) {
+export function Player({ initialSource, songKey, editable = true }: Props) {
   use(browser("The player reads settings from localStorage and uses Web Audio."));
 
   const [settings, setSettings] = useState<PlayerSettings>(() => loadSettings(browserStorage(window)));
@@ -367,13 +369,15 @@ export function Player({ initialSource, songKey }: Props) {
         </p>
       </main>
       <section className="cards">
-        <SongInput
-          source={source}
-          status={status}
-          onSourceChange={setSource}
-          onLoad={loadText}
-          onError={(error) => setLoaded((prev) => ({ score: prev.score, error }))}
-        />
+        {editable && (
+          <SongInput
+            source={source}
+            status={status}
+            onSourceChange={setSource}
+            onLoad={loadText}
+            onError={(error) => setLoaded((prev) => ({ score: prev.score, error }))}
+          />
+        )}
         <TuningCard
           instrument={instrument}
           transpose={settings.transpose}

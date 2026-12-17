@@ -43,7 +43,8 @@ Paste a tune in ABC or open a MusicXML file. Gaita Hero turns it into a scrollin
 | --- | --- |
 | Player at `/play` | Done |
 | Database: roles, private and public songs, moderation | Done (Supabase, 53 database tests) |
-| Sign-in, library, upload, "My songs", admin page | Next |
+| Sign-in with an email code, public library, song page at `/songs/[id]` | Done (plan 3a) |
+| Upload, "My songs", admin page | Next |
 | Install as an app (PWA) and deploy | Next |
 
 ## Quick start
@@ -84,7 +85,7 @@ The first start downloads the Supabase images, which takes a few minutes. The st
 npm run dev
 ```
 
-Open http://localhost:3000/play.
+Open http://localhost:3000. The library is the home page. The free player is at `/play`.
 
 To open the app on a phone or an iPad on the same Wi-Fi network, run `npm run dev -- -H 0.0.0.0`. Then open the "Network" address that the server prints.
 
@@ -92,6 +93,7 @@ To open the app on a phone or an iPad on the same Wi-Fi network, run `npm run de
 
 ```bash
 npm test          # app unit tests (Vitest)
+npm run test:integration   # app tests against the local stack
 npm run db:test   # database tests (pgTAP)
 npm run lint
 ```
@@ -109,6 +111,27 @@ The app reads two public variables. It stops at startup with a clear message whe
 3. Paste the key into `.env.local` as `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
 `NEXT_PUBLIC_SUPABASE_URL` is `http://127.0.0.1:54421` for the local stack. The app has no service role key.
+
+## Sign in
+
+The app uses a 6-digit code that Supabase Auth sends by email. It has no passwords.
+
+1. Open http://localhost:3000/login and enter an email address.
+2. Open Mailpit at http://127.0.0.1:54424 and read the newest email.
+3. Type the 6-digit code in the app. The code expires after one hour.
+
+A new address creates an account. To sign in as the seeded admin, use `admin@gaita.local`.
+
+## Pages
+
+| Page | Use |
+| --- | --- |
+| `/` | The public library. Search by title. |
+| `/songs/[id]` | Plays a saved song. The paste box is hidden. |
+| `/login` | Sign in with an email code. |
+| `/play` | The free player. Paste any ABC or MusicXML. |
+
+A song that does not exist, a malformed id, and a private song of another user all show the same "not found" page.
 
 ## Local addresses
 
@@ -131,6 +154,7 @@ Run `npx supabase status` to see the local keys. They are the public Supabase de
 | `npm run build` | Builds the app for production. |
 | `npm start` | Runs the production build. |
 | `npm test` | Runs the Vitest unit tests. |
+| `npm run test:integration` | Runs the integration tests against the local stack. Start it first. |
 | `npm run lint` | Runs ESLint. |
 | `npm run db:start` | Starts the local Supabase stack. |
 | `npm run db:stop` | Stops the local Supabase stack. |
@@ -178,7 +202,7 @@ To sign in as this admin, request an email code and read it in Mailpit.
 
 ```text
 src/
-  app/play/              the player page
+  app/                   pages: library, login, songs/[id], play
   components/player/     React UI: tablature, side panel, controls, cards
   lib/player/            pure logic: parsers, timeline, instruments, audio engine, settings
   lib/supabase/          generated database types
