@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gaita Hero
 
-## Getting Started
+Gaita Hero is a practice tool for the German medieval bagpipe (Dudelsack A/G).
+It turns ABC or MusicXML sheet music into a scrolling fingering tablature, with one lane per hole.
 
-First, run the development server:
+The design lives in the Obsidian vault, in the `Gaita Hero` folder (`01-design.md`).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Requirements
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Node.js 20 or later.
+- npm.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Action |
+| --- | --- |
+| `npm install` | Installs the dependencies. |
+| `npm run dev` | Starts the development server at http://localhost:3000. |
+| `npm test` | Runs the unit tests with Vitest. |
+| `npm run lint` | Runs ESLint. |
+| `npm run build` | Builds the app for production. |
 
-## Learn More
+## Structure
 
-To learn more about Next.js, take a look at the following resources:
+- `src/lib/player/` holds the pure player logic: parsers, timeline, instruments, settings and the audio engine.
+- `src/components/player/` holds the React player UI.
+- `src/app/play/` is the scratch player page.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To test on a phone or an iPad on the same network, run `npm run dev -- -H 0.0.0.0`.
+Then open the network address that the server prints.
