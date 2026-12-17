@@ -52,9 +52,9 @@ describe("parseAbc", () => {
     expect(markers).toEqual([
       { type: "rs" },
       { type: "re" },
-      { type: "end", n: 1 },
+      { type: "end", ns: [1] },
       { type: "re" },
-      { type: "end", n: 2 },
+      { type: "end", ns: [2] },
     ]);
   });
 
@@ -66,5 +66,25 @@ describe("parseAbc", () => {
     }
     const skudrinka = parseAbc(DEMOS[0].abc);
     expect([skudrinka.num, skudrinka.den, skudrinka.bpm]).toEqual([4, 4, 100]);
+  });
+});
+
+describe("parseAbc edge cases", () => {
+  it("reads only the first tune of a collection", () => {
+    const score = parseAbc("X:1\nT:Uno\nK:C\nA\nX:2\nT:Dos\nK:C\nB c");
+    expect(score.title).toBe("Uno");
+    expect(notes(score.items).map((n) => n.midi)).toEqual([69]);
+  });
+
+  it("skips +decoration+ marks", () => {
+    expect(notes(parseAbc("K:C\nG2 +fermata+ A2").items).map((n) => n.midi)).toEqual([67, 69]);
+  });
+
+  it("reads ending lists and ranges", () => {
+    const ends = parseAbc("|: A |1,3 B :|2-4 c |]").items.filter((i) => i.type === "end");
+    expect(ends).toEqual([
+      { type: "end", ns: [1, 3] },
+      { type: "end", ns: [2, 3, 4] },
+    ]);
   });
 });

@@ -29,13 +29,23 @@ export const parseMusicXml = (source: string): ParsedScore => {
       if (b.querySelector("repeat")?.getAttribute("direction") === "forward") items.push({ type: "rs" });
       const ending = b.querySelector("ending");
       if (ending?.getAttribute("type") === "start") {
-        items.push({ type: "end", n: parseInt(ending.getAttribute("number") ?? "", 10) || 1 });
+        const ns = (ending.getAttribute("number") ?? "")
+          .split(/[,\s]+/)
+          .map(Number)
+          .filter((x) => Number.isInteger(x) && x > 0);
+        items.push({ type: "end", ns: ns.length ? ns : [1] });
       }
     }
 
     for (const el of measure.children) {
       const tag = el.tagName;
       if (tag === "backup") break;
+      if (tag === "forward") {
+        const dur = Number(text(el.querySelector("duration")) || 0) / divisions / 4;
+        if (dur > 0) items.push({ type: "r", dur });
+        last = null;
+        continue;
+      }
       if (tag === "attributes") {
         const d = el.querySelector("divisions");
         if (d) divisions = Number(text(d));

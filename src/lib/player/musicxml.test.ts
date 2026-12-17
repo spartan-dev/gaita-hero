@@ -64,3 +64,26 @@ describe("parseScoreText tempo", () => {
     expect(parseScoreText("Q:1/4=140\nK:C\nA").bpm).toBe(140);
   });
 });
+
+describe("parseMusicXml gaps and endings", () => {
+  const xml = (measure: string): string =>
+    `<score-partwise><part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>${measure}</measure></part></score-partwise>`;
+  const note = (step: string): string =>
+    `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice></note>`;
+
+  it("turns a forward into a rest", () => {
+    const items = parseMusicXml(xml(`${note("A")}<forward><duration>2</duration></forward>${note("B")}`)).items;
+    expect(items.slice(0, 3)).toEqual([
+      { type: "n", midi: 69, dur: 0.25 },
+      { type: "r", dur: 0.5 },
+      { type: "n", midi: 71, dur: 0.25 },
+    ]);
+  });
+
+  it("reads an ending with several numbers", () => {
+    const items = parseMusicXml(
+      xml(`<barline location="left"><ending number="1, 2" type="start"/></barline>${note("A")}`),
+    ).items;
+    expect(items[0]).toEqual({ type: "end", ns: [1, 2] });
+  });
+});

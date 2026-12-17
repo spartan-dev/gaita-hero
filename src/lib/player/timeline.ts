@@ -15,15 +15,16 @@ export const expandRepeats = (items: readonly ScoreItem[]): Timeline => {
   let i = 0;
   let sectionStart = 0;
   let pass = 1;
-  let skipUntilEnding = 0;
+  let skipping = false;
   let steps = 0;
 
   while (i < items.length && steps++ < MAX_STEPS) {
     const it = items[i];
-    if (skipUntilEnding) {
-      if (it.type === "end" && it.n === skipUntilEnding) skipUntilEnding = 0;
-      else if (it.type === "rs") {
-        skipUntilEnding = 0;
+    if (skipping) {
+      // Skip the endings of other passes, up to an ending for this pass or the end of the section.
+      if (it.type === "end" && it.ns.includes(pass)) skipping = false;
+      else if (it.type === "rs" || it.type === "re") {
+        skipping = false;
         pass = 1;
         sectionStart = i + 1;
       }
@@ -56,7 +57,7 @@ export const expandRepeats = (items: readonly ScoreItem[]): Timeline => {
         pass = 1;
         break;
       case "end":
-        if (pass === 2 && it.n === 1) skipUntilEnding = 2;
+        if (pass === 2 && !it.ns.includes(2)) skipping = true;
         break;
     }
     i++;

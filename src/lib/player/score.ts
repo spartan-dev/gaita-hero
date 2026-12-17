@@ -5,7 +5,8 @@ export type ScoreItem =
   | { type: "bar" }
   | { type: "rs" }
   | { type: "re" }
-  | { type: "end"; n: number };
+  /** An ending (volta) bracket. `ns` lists the passes that play it. */
+  | { type: "end"; ns: number[] };
 
 export type ParsedScore = {
   title: string;

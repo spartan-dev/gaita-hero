@@ -94,15 +94,29 @@ const readNote = (s: string, start: number, keyAcc: Accidentals, barAcc: BarAcci
 
 const DEFAULT_TUPLET_Q: Readonly<Record<number, number>> = { 2: 3, 3: 2, 4: 3, 6: 2, 8: 3 };
 
-/** Parses the first tune of an ABC text into a flat list of score items. */
+/** Expands an ending label such as "1", "1,3" or "2-4" into pass numbers. */
+const endingPasses = (label: string): number[] => {
+  const passes: number[] = [];
+  for (const part of label.split(",")) {
+    const [a, b] = part.split("-").map(Number);
+    if (!Number.isFinite(a) || a < 1) continue;
+    const last = Number.isFinite(b) && b >= a ? b : a;
+    for (let k = a; k <= last; k++) passes.push(k);
+  }
+  return passes.length ? passes : [1];
+};
+
+/** Parses the first tune of an ABC text into a flat list of score items. Later tunes are ignored. */
 export const parseAbc = (text: string): ParsedScore => {
   let title = "";
   let body = "";
+  let tunes = 0;
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.replace(/%.*$/, "");
     const f = line.match(/^([A-Za-z+]):(.*)$/);
     if (f) {
       const k = f[1];
+      if (k === "X" && ++tunes > 1) break;
       const v = f[2].trim();
       if (k === "T") {
         if (!title) title = v;
@@ -203,15 +217,14 @@ export const parseAbc = (text: string): ParsedScore => {
   };
 
   const ending = (): void => {
-    let d = "";
-    while (isDigit(s[i])) d += s[i++];
-    while (/[,\-\d]/.test(s[i] ?? "")) i++;
-    items.push({ type: "end", n: Number(d) });
+    let label = "";
+    while (/[,\-\d]/.test(s[i] ?? "")) label += s[i++];
+    items.push({ type: "end", ns: endingPasses(label) });
   };
 
   while (i < n) {
     const c = s[i];
-    if (c === '"' || c === "!" || c === "{") {
+    if (c === '"' || c === "!" || c === "+" || c === "{") {
       const e = s.indexOf(c === "{" ? "}" : c, i + 1);
       i = e < 0 ? n : e + 1;
       continue;
