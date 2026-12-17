@@ -8,7 +8,14 @@ const db = vi.hoisted(() => ({
   from: vi.fn(),
 }));
 
+class NextInternalError extends Error {}
+
 vi.mock("server-only", () => ({}));
+vi.mock("next/navigation", () => ({
+  unstable_rethrow: (err: unknown): void => {
+    if (err instanceof NextInternalError) throw err;
+  },
+}));
 vi.mock("@/lib/supabase/server", () => ({
   createServerSupabase: async (): Promise<unknown> => ({
     auth: { getClaims: db.getClaims },
@@ -145,5 +152,14 @@ describe("getCurrentUser", () => {
     // Then the visitor counts as signed out
     expect(result).toBeNull();
     expect(console.error).toHaveBeenCalled();
+  });
+
+  it("rethrows an error that Next marks as internal", async () => {
+    // Given a client call that fails with a Next internal signal
+    db.getClaims.mockRejectedValue(new NextInternalError("prerender"));
+    // When the user is read
+    // Then the error reaches Next and is not logged as a failure
+    await expect(getCurrentUser()).rejects.toBeInstanceOf(NextInternalError);
+    expect(console.error).not.toHaveBeenCalled();
   });
 });

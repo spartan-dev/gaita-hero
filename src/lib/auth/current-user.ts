@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -59,6 +60,8 @@ const readCurrentUser = async (): Promise<CurrentUser | null> => {
       admin.data === true,
     );
   } catch (cause) {
+    // Next internal signals (prerender, dynamic usage) must reach Next.
+    unstable_rethrow(cause);
     console.error("current user lookup threw", cause);
     return null;
   }
