@@ -100,6 +100,16 @@ npm run lint
 
 Press `Ctrl+C` in terminal 2, then run `npm run db:stop`. The local data stays.
 
+## Environment
+
+The app reads two public variables. It stops at startup with a clear message when one is missing.
+
+1. Run `cp .env.example .env.local`.
+2. Run `npx supabase status` and copy the "Publishable" key.
+3. Paste the key into `.env.local` as `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+
+`NEXT_PUBLIC_SUPABASE_URL` is `http://127.0.0.1:54421` for the local stack. The app has no service role key.
+
 ## Local addresses
 
 | Service | Address | Use |
