@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Grenze_Gotisch, Inter } from "next/font/google";
+import { SiteBar } from "@/components/site/SiteBar";
 import "./globals.css";
 
 const gothic = Grenze_Gotisch({
@@ -27,7 +28,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${gothic.variable} ${inter.variable}`}>
-      <body>{children}</body>
+      <body>
+        <SiteBar />
+        {children}
+      </body>
     </html>
   );
 }

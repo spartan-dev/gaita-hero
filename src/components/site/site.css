@@ -1,0 +1,59 @@
+.site-bar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.site-bar-in {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 16px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.site-bar-links,
+.site-bar-user {
+  display: flex;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.site-bar-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-bar-link:hover {
+  color: var(--acc);
+}
+
+.site-bar-name {
+  color: var(--mut);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 28ch;
+}
+
+.site-bar-badge {
+  background: var(--wine);
+  color: #f3e6d8;
+  border-radius: 6px;
+  padding: 1px 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.site-bar-signout {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+}
