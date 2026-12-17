@@ -20,6 +20,7 @@ import { Controls } from "./Controls";
 import { FingeringChart } from "./FingeringChart";
 import { Mp3Card } from "./Mp3Card";
 import { SongInput } from "./SongInput";
+import { SongStatus } from "./SongStatus";
 import { TuningCard } from "./TuningCard";
 import "./player.css";
 
@@ -354,6 +355,7 @@ export function Player({ initialSource, songKey, editable = true }: Props) {
           onRewind={() => engineRef.current?.rewind()}
           onChange={change}
         />
+        {!editable && <SongStatus status={status} />}
         {mp3Name && settings.speed < 0.25 && (
           <p className="small">Por debajo del 25 % el mp3 no suena. La voz guía y el metrónomo siguen.</p>
         )}

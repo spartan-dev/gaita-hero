@@ -2,10 +2,11 @@
 
 import { DEMOS } from "@/lib/player/demos";
 import { readTextFile } from "@/lib/read-text-file";
+import { SongStatus, type SongStatusValue } from "./SongStatus";
 
 type Props = {
   source: string;
-  status: { text: string; error: string | null };
+  status: SongStatusValue;
   onSourceChange: (text: string) => void;
   onLoad: (text: string) => void;
   onError: (message: string) => void;
@@ -73,9 +74,7 @@ export function SongInput({ source, status, onSourceChange, onLoad, onError }: P
         </button>
         <span className="small">Pega aquí la melodía en notación ABC.</span>
       </div>
-      <div className="status">
-        {status.error ? <span className="bad">{status.error}</span> : <span>{status.text}</span>}
-      </div>
+      <SongStatus status={status} />
     </div>
   );
 }
