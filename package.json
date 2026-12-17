@@ -8,7 +8,12 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -24,6 +29,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "jsdom": "^29.1.1",
+    "supabase": "^3.7.0",
     "typescript": "^5",
     "vitest": "^4.1.12"
   }
