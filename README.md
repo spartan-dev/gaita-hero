@@ -1,59 +1,155 @@
+<div align="center">
+
 # Gaita Hero
 
-Gaita Hero is a practice tool for the German medieval bagpipe (Dudelsack A/G).
-It turns ABC or MusicXML sheet music into a scrolling fingering tablature, with one lane per hole.
+**Fingering tablature practice for the German medieval bagpipe (Dudelsack A/G).**
 
-The design lives in the Obsidian vault, in the `Gaita Hero` folder (`01-design.md`).
+Paste a tune in ABC or open a MusicXML file. Gaita Hero turns it into a scrolling tablature with one lane per hole, a guide voice and a metronome.
 
-## Requirements
+![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e?logo=supabase&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-Vitest%20%2B%20pgTAP-6e9f18?logo=vitest&logoColor=white)
 
-- Node.js 20 or later.
-- npm.
+![The Gaita Hero player while it plays a tune](docs/images/player-desktop.png)
 
-## Commands
+</div>
+
+## Features
+
+- **Scrolling tablature.** Each hole has its own lane. A filled shape is a closed hole, and an outline is an open hole.
+- **ABC and MusicXML.** The app reads repeats, first and second endings, ties, triplets and key signatures with modes.
+- **Practice tools.** You can set the speed from 10 % to 150 %, use a metronome with a count-in, and loop a range of measures.
+- **Guide voice and drone.** A synthesized reed plays each note. It can sound as a bagpipe in A or in G.
+- **mp3 sync.** Load a recording, mark the first note, and play along. A slower speed keeps the pitch.
+- **Transpose.** Auto transpose picks the shift with the fewest notes out of range.
+- **Phone and iPad.** The layout fits small screens, with light and dark themes.
+
+<table>
+  <tr>
+    <td><img src="docs/images/player-ipad-dark.png" alt="The player on an iPad in dark mode" width="420"></td>
+    <td>
+      <b>Shared song library (in progress)</b><br><br>
+      Users sign up and upload songs. Each song is private or public, and the owner can change this at any time.<br><br>
+      Admins can hide or delete public songs. Every admin action is logged.
+    </td>
+  </tr>
+</table>
+
+## Status
+
+| Part | State |
+| --- | --- |
+| Player at `/play` | Done |
+| Database: roles, private and public songs, moderation | Done (Supabase, 53 database tests) |
+| Sign-in, library, upload, "My songs", admin page | Next |
+| Install as an app (PWA) and deploy | Next |
+
+## Quick start
+
+### What you need
+
+| Tool | Version | Check |
+| --- | --- | --- |
+| Node.js | 20 or later | `node -v` |
+| npm | 10 or later | `npm -v` |
+| Docker Desktop | running | `docker info` |
+
+The Supabase CLI comes with the project as an npm package.
+
+### Install
+
+```bash
+git clone https://github.com/spartan-dev/gaita-hero.git
+cd gaita-hero
+npm install
+```
+
+### Run (three terminals)
+
+Open Docker Desktop first.
+
+**Terminal 1: database**
+
+```bash
+npm run db:start
+```
+
+The first start downloads the Supabase images, which takes a few minutes. The stack keeps running in Docker after the command ends.
+
+**Terminal 2: web app**
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000/play.
+
+To open the app on a phone or an iPad on the same Wi-Fi network, run `npm run dev -- -H 0.0.0.0`. Then open the "Network" address that the server prints.
+
+**Terminal 3: tests**
+
+```bash
+npm test          # app unit tests (Vitest)
+npm run db:test   # database tests (pgTAP)
+npm run lint
+```
+
+### Stop
+
+Press `Ctrl+C` in terminal 2, then run `npm run db:stop`. The local data stays.
+
+## Local addresses
+
+| Service | Address | Use |
+| --- | --- | --- |
+| Web app | http://localhost:3000 | The app. The player is at `/play`. |
+| Supabase Studio | http://127.0.0.1:54423 | Look at the tables and run SQL. |
+| Supabase API | http://127.0.0.1:54421 | The REST and Auth API. |
+| Mailpit | http://127.0.0.1:54424 | Reads the emails that local Auth sends, such as sign-in codes. |
+| Postgres | `postgresql://postgres:postgres@127.0.0.1:54422/postgres` | Direct database access. |
+
+The ports are in the 5442x range, so the stack can run next to another Supabase project.
+Run `npx supabase status` to see the local keys. They are the public Supabase demo keys. Never use them in a cloud project.
+
+## Scripts
 
 | Command | Action |
 | --- | --- |
-| `npm install` | Installs the dependencies. |
-| `npm run dev` | Starts the development server at http://localhost:3000. |
-| `npm test` | Runs the unit tests with Vitest. |
-| `npm run lint` | Runs ESLint. |
+| `npm run dev` | Starts the development server on port 3000. |
 | `npm run build` | Builds the app for production. |
-
-## Database
-
-The song library uses Supabase. The local stack runs in Docker.
-
-| Command | Action |
-| --- | --- |
-| `npm run db:start` | Starts the local Supabase stack. Studio opens at http://127.0.0.1:54423. |
+| `npm start` | Runs the production build. |
+| `npm test` | Runs the Vitest unit tests. |
+| `npm run lint` | Runs ESLint. |
+| `npm run db:start` | Starts the local Supabase stack. |
+| `npm run db:stop` | Stops the local Supabase stack. |
 | `npm run db:test` | Runs the pgTAP tests in `supabase/tests/`. |
-| `npm run db:reset` | Recreates the local database from the migrations and the seed. |
-| `npm run db:types` | Writes the TypeScript types of the schema to `src/lib/supabase/database.types.ts`. |
-| `npm run db:stop` | Stops the local stack. |
+| `npm run db:reset` | Deletes the local data and recreates it from the migrations and the seed. |
+| `npm run db:types` | Writes the schema types to `src/lib/supabase/database.types.ts`. |
 
-The local ports are in the 5442x range, so the stack can run next to another Supabase project.
+## Database and security
 
-### Local seed
+The database enforces every access rule with row-level security and column privileges. The UI only hides buttons.
 
-`supabase/seed.sql` runs on `npm run db:reset`. It is for local use only.
-It creates the admin `admin@gaita.local` with no password, and the four demos as public songs.
-To sign in as the admin locally, request an email code and read it in Mailpit at http://127.0.0.1:54424.
+### Roles
 
-### Roles and access rules
+| Role | Can do |
+| --- | --- |
+| Visitor (no account) | Read public songs, and the display names of their authors. |
+| `user` | Everything a visitor can do. Upload songs, edit and delete their own songs, and make each song private or public. |
+| `admin` | Everything a user can do. Read hidden public songs. Hide, unhide or delete public songs, with a reason. Read the moderation log. |
 
-- The database enforces every rule with row-level security and column privileges. The UI only hides buttons.
-- A user reads public songs and their own songs. A user writes only their own songs.
-- An admin also reads hidden public songs. Private songs stay with their owner, admins included.
+### Rules
+
+- Private songs stay with their owner, admins included.
+- Clients cannot read or write `profiles.role`. Select explicit columns from `profiles`, because `select *` fails.
+- Clients cannot write `owner_id`, `hidden_by_admin` or `hidden_reason`.
+- An admin acts only through `admin_hide_song`, `admin_unhide_song` and `admin_delete_song`. Each call writes a row to `moderation_log`.
 - A score that an admin hid cannot be public again as an exact copy, from any account. The block stays when the owner edits or deletes the hidden song. It ends when an admin unhides the song.
-- Clients cannot write `owner_id`, `hidden_by_admin`, `hidden_reason` or `profiles.role`.
-- An anonymous visitor sees only the profiles of authors of public songs, and only `id` and `display_name`.
-- Clients cannot read `profiles.role`. Select explicit columns from `profiles`, because `select *` fails.
-- An admin hides, unhides or deletes songs only through `admin_hide_song`, `admin_unhide_song` and `admin_delete_song`. Each call writes a row to `moderation_log`.
 
 ### Make a user an admin
 
-The app cannot make an admin. Run this SQL as the database owner, in the Supabase SQL editor of the project:
+The app cannot make an admin. Run this SQL as the database owner, in the Supabase SQL editor:
 
 ```sql
 update public.profiles set role = 'admin' where id = '<user uuid>';
@@ -61,11 +157,41 @@ update public.profiles set role = 'admin' where id = '<user uuid>';
 
 Find the user uuid under Authentication > Users.
 
-## Structure
+### Local seed
 
-- `src/lib/player/` holds the pure player logic: parsers, timeline, instruments, settings and the audio engine.
-- `src/components/player/` holds the React player UI.
-- `src/app/play/` is the scratch player page.
+`supabase/seed.sql` runs on `npm run db:reset`. It is for local use only.
+It creates the admin `admin@gaita.local` with no password, and the four demos as public songs.
+To sign in as this admin, request an email code and read it in Mailpit.
 
-To test on a phone or an iPad on the same network, run `npm run dev -- -H 0.0.0.0`.
-Then open the network address that the server prints.
+## Project structure
+
+```text
+src/
+  app/play/              the player page
+  components/player/     React UI: tablature, side panel, controls, cards
+  lib/player/            pure logic: parsers, timeline, instruments, audio engine, settings
+  lib/supabase/          generated database types
+  test/                  Web Audio test doubles
+supabase/
+  migrations/            schema, roles, row-level security, admin functions
+  tests/                 pgTAP database tests
+  seed.sql               local demo data
+docs/images/             screenshots for this README
+```
+
+## Problems and fixes
+
+| Problem | Fix |
+| --- | --- |
+| `Cannot connect to the Docker daemon` | Open Docker Desktop and wait until it runs. Then run `npm run db:start` again. |
+| `port is already allocated` | Another program uses the port. Stop it, or change the ports in `supabase/config.jsonc`. |
+| `npm run db:test` cannot connect | Start the stack first with `npm run db:start`. |
+| `npx supabase migration new` waits and does nothing | The command reads SQL from the terminal. Press `Ctrl+D`, or create the file in `supabase/migrations/` by hand. |
+| No sound in the player | Turn up the volume, turn off silent mode on the phone, then tap "Tocar" again. |
+| Port 3000 is in use | Run `npm run dev -- -p 3001`. |
+
+## Contributing
+
+- Branch names: `type/kebab-case`, for example `feat/song-library`.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/), for example `fix(player): keep the loop on time`.
+- Before you open a pull request, run `npm test`, `npm run db:test`, `npm run lint` and `npm run build`.
