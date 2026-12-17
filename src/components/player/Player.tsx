@@ -12,7 +12,7 @@ import { noteNameWithOctave } from "@/lib/player/notes";
 import { panelInfo, type PanelInfo } from "@/lib/player/panel";
 import { parseScoreText } from "@/lib/player/parse";
 import type { ParsedScore } from "@/lib/player/score";
-import { loadSettings, saveSettings, type PlayerSettings } from "@/lib/player/settings";
+import { browserStorage, loadSettings, saveSettings, type PlayerSettings } from "@/lib/player/settings";
 import { buildSong, loopRange, outOfRange } from "@/lib/player/song";
 import { autoTranspose } from "@/lib/player/transpose";
 import { Chanter } from "./Chanter";
@@ -87,7 +87,7 @@ const samePanel = (a: PanelInfo, b: PanelInfo): boolean =>
 export function Player({ initialSource, songKey }: Props) {
   use(browser("The player reads settings from localStorage and uses Web Audio."));
 
-  const [settings, setSettings] = useState<PlayerSettings>(() => loadSettings(window.localStorage));
+  const [settings, setSettings] = useState<PlayerSettings>(() => loadSettings(browserStorage(window)));
   const [source, setSource] = useState<string>(() => initialSource ?? settings.lastAbc ?? DEMOS[0].abc);
   const [loaded, setLoaded] = useState<LoadResult>(() => tryParse(source));
   const [playing, setPlaying] = useState(false);
@@ -122,7 +122,10 @@ export function Player({ initialSource, songKey }: Props) {
     const audio = audioRef.current;
     if (!audio) return;
     const engine = createEngine(audio);
-    engine.onStateChange(() => setPlaying(engine.isPlaying()));
+    engine.onStateChange(() => {
+      setPlaying(engine.isPlaying());
+      setMarking(engine.isMarking());
+    });
     engine.onAudioBlocked(setBlocked);
     engineRef.current = engine;
     const mp3Slot = createObjectUrlSlot();
@@ -141,7 +144,7 @@ export function Player({ initialSource, songKey }: Props) {
 
   useEffect(() => {
     engineRef.current?.update(toEngineSettings(settings, songKey));
-    saveSettings(window.localStorage, settings);
+    saveSettings(browserStorage(window), settings);
   }, [settings, songKey]);
 
   // Draw loop.
@@ -349,6 +352,9 @@ export function Player({ initialSource, songKey }: Props) {
           onRewind={() => engineRef.current?.rewind()}
           onChange={change}
         />
+        {mp3Name && settings.speed < 0.25 && (
+          <p className="small">Por debajo del 25 % el mp3 no suena. La voz guía y el metrónomo siguen.</p>
+        )}
         {blocked && (
           <p className="small warn">
             El navegador no deja sonar el audio: sube el volumen, quita el modo silencio del teléfono y vuelve a pulsar
@@ -361,7 +367,13 @@ export function Player({ initialSource, songKey }: Props) {
         </p>
       </main>
       <section className="cards">
-        <SongInput source={source} status={status} onSourceChange={setSource} onLoad={loadText} />
+        <SongInput
+          source={source}
+          status={status}
+          onSourceChange={setSource}
+          onLoad={loadText}
+          onError={(error) => setLoaded((prev) => ({ score: prev.score, error }))}
+        />
         <TuningCard
           instrument={instrument}
           transpose={settings.transpose}

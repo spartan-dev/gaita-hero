@@ -121,6 +121,15 @@ const readJson = (storage: Pick<Storage, "getItem">, key: string): Obj | null =>
   }
 };
 
+/** Returns the browser storage, or null when the browser blocks it (for example, blocked site data). */
+export const browserStorage = (win: { readonly localStorage: Storage }): Storage | null => {
+  try {
+    return win.localStorage;
+  } catch {
+    return null;
+  }
+};
+
 /** Loads player settings. It never throws; bad or missing data gives the defaults. */
 export const loadSettings = (storage: Pick<Storage, "getItem"> | null): PlayerSettings => {
   if (!storage) return DEFAULT_SETTINGS;

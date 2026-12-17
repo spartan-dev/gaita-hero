@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { commitBpm } from "@/lib/player/bpm";
 import type { Instrument } from "@/lib/player/instruments/types";
 import { TRANSPOSE_OPTIONS } from "@/lib/player/transpose";
 
@@ -21,6 +23,18 @@ const shiftLabel = (v: number): string =>
   `${v > 0 ? "+" : ""}${v}${v === -2 ? " (tono real de gaita en LA)" : v === 0 ? " (sin cambio)" : ""}`;
 
 export function TuningCard(p: Props) {
+  const [draft, setDraft] = useState(String(p.bpm));
+  const [shownBpm, setShownBpm] = useState(p.bpm);
+  if (shownBpm !== p.bpm) {
+    // The tempo changed outside the field (tap tempo or a new score): show the new value.
+    setShownBpm(p.bpm);
+    setDraft(String(p.bpm));
+  }
+  const commit = (): void => {
+    const v = commitBpm(draft, p.bpm);
+    setDraft(String(v));
+    if (v !== p.bpm) p.onBpm(v);
+  };
   const fa2 = p.instrument.alternatives.find((a) => a.id === "fa2");
   return (
     <div className="card">
@@ -79,11 +93,12 @@ export function TuningCard(p: Props) {
             type="number"
             min={20}
             max={300}
-            value={p.bpm}
+            value={draft}
             style={{ width: 100 }}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              if (v >= 20 && v <= 300) p.onBpm(v);
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commit();
             }}
           />
           <button type="button" onClick={p.onTap}>

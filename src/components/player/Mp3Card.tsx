@@ -67,7 +67,7 @@ export function Mp3Card(p: Props) {
       <p className="small" style={{ margin: 0 }}>
         Pulsa “Marcar primera nota”: el mp3 suena desde el principio. Vuelve a pulsar justo cuando entra la primera
         nota de la melodía. El tempo base debe coincidir con el de la grabación (usa Tap tempo). Al bajar la velocidad,
-        el mp3 se alenta sin cambiar de tono.
+        el mp3 se alenta sin cambiar de tono (hasta el 25 %).
       </p>
       {volume("mp3", "Volumen mp3")}
       {volume("voice", "Volumen voz guía")}

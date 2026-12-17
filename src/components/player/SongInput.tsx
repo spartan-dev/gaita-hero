@@ -1,21 +1,28 @@
 "use client";
 
 import { DEMOS } from "@/lib/player/demos";
+import { readTextFile } from "@/lib/read-text-file";
 
 type Props = {
   source: string;
   status: { text: string; error: string | null };
   onSourceChange: (text: string) => void;
   onLoad: (text: string) => void;
+  onError: (message: string) => void;
 };
 
-export function SongInput({ source, status, onSourceChange, onLoad }: Props) {
+export function SongInput({ source, status, onSourceChange, onLoad, onError }: Props) {
   const openFile = async (file: File): Promise<void> => {
     if (/\.mxl$/i.test(file.name)) {
       onLoad("");
       return;
     }
-    const text = await file.text();
+    const result = await readTextFile(file);
+    if (!result.ok) {
+      onError(result.error);
+      return;
+    }
+    const { text } = result;
     if (!text.trim().startsWith("<")) onSourceChange(text);
     onLoad(text);
   };
