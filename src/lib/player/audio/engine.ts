@@ -44,6 +44,8 @@ const LOOK_AHEAD = 0.12;
 const START_DELAY = 0.08;
 const DRIFT_LIMIT = 0.2;
 const SYNC_EVERY_TICKS = 5;
+/** Below this rate some browsers (Firefox) mute media without an error, so the mp3 stays paused. */
+const MIN_MP3_RATE = 0.25;
 
 type Playing = { sources: AudioScheduledSourceNode[]; gain: GainNode };
 
@@ -82,6 +84,8 @@ export const createEngine = (audio: HTMLAudioElement): Engine => {
   let marking = false;
   let hasMp3 = false;
   let timer: ReturnType<typeof setInterval> | null = null;
+  /** Audio time of a loop jump that is already scheduled ahead. The mp3 jumps when it arrives. */
+  let loopJumpAt: number | null = null;
   let ticks = 0;
   let blockedCb: (blocked: boolean) => void = () => undefined;
   let stateCb: () => void = () => undefined;
@@ -133,9 +137,17 @@ export const createEngine = (audio: HTMLAudioElement): Engine => {
     return c;
   };
 
+  const mp3CanPlay = (): boolean => speed() >= MIN_MP3_RATE;
+
+  const endMark = (): void => {
+    if (!marking) return;
+    marking = false;
+    au.pause();
+  };
+
   const setRate = (): void => {
     try {
-      au.playbackRate = Math.max(0.0625, speed());
+      au.playbackRate = Math.max(MIN_MP3_RATE, speed());
     } catch {
       // Some browsers reject extreme rates.
     }
@@ -230,7 +242,7 @@ export const createEngine = (audio: HTMLAudioElement): Engine => {
     }
     const target = settings.mp3Offset + now() * spw();
     setRate();
-    if (target < 0 || (au.duration && target >= au.duration)) {
+    if (!mp3CanPlay() || target < 0 || (au.duration && target >= au.duration)) {
       if (!au.paused) au.pause();
       return;
     }
@@ -247,11 +259,30 @@ export const createEngine = (audio: HTMLAudioElement): Engine => {
     const c = ctx;
     const t = c.currentTime;
     const lp = currentLoop();
-    if (lp && t >= toCtx(lp.end)) {
-      setAnchor(lp.start, toCtx(lp.end));
+    scheduleUntil(c, t, lp);
+    if (lp && loopJumpAt === null && toSong(t + LOOK_AHEAD) >= lp.end - EPS) {
+      // Schedule the next loop pass ahead: anchor it at the exact audio time of the loop end.
+      const jumpAt = toCtx(lp.end);
+      setAnchor(lp.start, jumpAt);
       countEnd = Number.NEGATIVE_INFINITY;
+      loopJumpAt = jumpAt;
+      scheduleUntil(c, t, lp);
+    }
+    if (loopJumpAt !== null && t >= loopJumpAt) {
+      loopJumpAt = null;
       syncAudio(true);
     }
+    if (++ticks % SYNC_EVERY_TICKS === 0 && loopJumpAt === null) syncAudio(false);
+    if (!lp && toSong(t) > song.total + song.beatLen) {
+      pause();
+      pausedPos = 0;
+      stateCb();
+    }
+  };
+
+  /** Schedules notes and clicks from the current cursors up to the look-ahead horizon. */
+  const scheduleUntil = (c: AudioContext, t: number, lp: LoopRange | null): void => {
+    if (!song || !settings) return;
     const horizon = toSong(t + LOOK_AHEAD);
     const limit = lp ? Math.min(horizon, lp.end) : horizon;
     const notes = song.notes;
@@ -273,16 +304,11 @@ export const createEngine = (audio: HTMLAudioElement): Engine => {
       }
       nextBeat++;
     }
-    if (++ticks % SYNC_EVERY_TICKS === 0) syncAudio(false);
-    if (!lp && toSong(t) > song.total + song.beatLen) {
-      pause();
-      pausedPos = 0;
-      stateCb();
-    }
   };
 
   const play = (): void => {
     if (!song || !settings || playing) return;
+    endMark();
     const c = ensureContext();
     let p = pausedPos;
     const lp = currentLoop();
@@ -293,11 +319,13 @@ export const createEngine = (audio: HTMLAudioElement): Engine => {
     countEnd = p;
     playing = true;
     setAnchor(p - countIn, c.currentTime + START_DELAY, p);
+    loopJumpAt = null;
     if (settings.drone) droneOn();
-    if (hasMp3) {
+    const target = settings.mp3Offset + (p - countIn) * spw();
+    // A negative target means the melody starts later: the tick sync starts the mp3 at the right time.
+    if (hasMp3 && target >= 0 && mp3CanPlay()) {
       setRate();
-      const target = settings.mp3Offset + (p - countIn) * spw();
-      if (target >= 0) au.currentTime = target;
+      au.currentTime = target;
       au.play()
         .then(() => {
           if (!playing || (settings && settings.mp3Offset + now() * spw() < 0)) au.pause();
@@ -373,6 +401,8 @@ export const createEngine = (audio: HTMLAudioElement): Engine => {
     countInEnd: () => countEnd,
     setMp3: (url) => {
       pause();
+      endMark();
+      stateCb();
       hasMp3 = url !== null;
       if (url) au.src = url;
       else au.removeAttribute("src");
