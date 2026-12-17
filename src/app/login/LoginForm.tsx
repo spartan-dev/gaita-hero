@@ -1,11 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import {
-  requestCode,
-  verifyCode,
-  type LoginState,
-} from "@/app/login/actions";
+import { requestCode, verifyCode, type LoginState } from "@/app/login/actions";
 
 type Props = { next: string };
 
@@ -48,7 +44,12 @@ export const LoginForm = ({ next }: Props): React.JSX.Element => {
           <div role="alert" className="login-error">
             {state.error}
           </div>
-          <button type="submit" name="intent" value="request" disabled={pending}>
+          <button
+            type="submit"
+            name="intent"
+            value="request"
+            disabled={pending}
+          >
             Enviarme un código
           </button>
         </>
@@ -64,6 +65,7 @@ export const LoginForm = ({ next }: Props): React.JSX.Element => {
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={7}
+            required
           />
           <div role="alert" className="login-error">
             {state.error}

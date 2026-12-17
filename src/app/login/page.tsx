@@ -14,7 +14,9 @@ const LoginContent = async ({
   return <LoginForm next={safeNext(Array.isArray(next) ? next[0] : next)} />;
 };
 
-export default function LoginPage({ searchParams }: PageProps<"/login">) {
+export default function LoginPage({
+  searchParams,
+}: PageProps<"/login">): React.JSX.Element {
   return (
     <main className="login">
       <h1>Entrar a Gaita Hero</h1>

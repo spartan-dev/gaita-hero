@@ -73,6 +73,9 @@ describe("requestCode", () => {
   });
 
   it("returns an error and does not call Supabase for a bad email", async () => {
+    // Given a malformed email
+    // When it is submitted
+    // Then Supabase is not called and the email error shows
     const state = await requestCode(initial, form({ email: "nope" }));
     expect(auth.signInWithOtp).not.toHaveBeenCalled();
     expect(state.step).toBe("email");
@@ -80,6 +83,9 @@ describe("requestCode", () => {
   });
 
   it("sanitizes an unsafe next value", async () => {
+    // Given Supabase accepts the request and next is //evil.com
+    // When a valid email is submitted
+    // Then next in the state is /
     auth.signInWithOtp.mockResolvedValue({ error: null });
     const state = await requestCode(
       initial,
@@ -89,8 +95,15 @@ describe("requestCode", () => {
   });
 
   it("shows the mapped message and never the raw Supabase message", async () => {
+    // Given Supabase answers with a rate limit error
+    // When a valid email is submitted
+    // Then the wait message shows, not the raw text
     auth.signInWithOtp.mockResolvedValue({
-      error: { status: 429, code: "over_email_send_rate_limit", message: "RAW" },
+      error: {
+        status: 429,
+        code: "over_email_send_rate_limit",
+        message: "RAW",
+      },
     });
     const state = await requestCode(initial, form({ email: "a@b.co" }));
     expect(state.step).toBe("email");
@@ -98,6 +111,9 @@ describe("requestCode", () => {
   });
 
   it("returns the generic message when the network call throws", async () => {
+    // Given the Supabase call throws
+    // When a valid email is submitted
+    // Then the generic message shows and the cause is logged
     auth.signInWithOtp.mockRejectedValue(new Error("fetch failed"));
     const state = await requestCode(initial, form({ email: "a@b.co" }));
     expect(state.error).toBe(GENERIC);
@@ -109,6 +125,9 @@ describe("verifyCode", () => {
   const codeState: LoginState = { ...initial, step: "code", email: "a@b.co" };
 
   it("redirects to next after a valid code", async () => {
+    // Given Supabase accepts the code
+    // When a valid code is verified
+    // Then it redirects to next
     auth.verifyOtp.mockResolvedValue({ error: null });
     await expect(
       verifyCode(
@@ -124,6 +143,9 @@ describe("verifyCode", () => {
   });
 
   it("redirects to / when next is an open redirect", async () => {
+    // Given Supabase accepts the code and next is //evil.com
+    // When the code is verified
+    // Then it redirects to /
     auth.verifyOtp.mockResolvedValue({ error: null });
     await expect(
       verifyCode(
@@ -134,6 +156,9 @@ describe("verifyCode", () => {
   });
 
   it("stays on the code step with the invalid code message when Supabase returns otp_expired", async () => {
+    // Given Supabase answers otp_expired
+    // When a code is verified
+    // Then the step stays on code with the invalid code message
     auth.verifyOtp.mockResolvedValue({
       error: { status: 403, code: "otp_expired", message: "RAW" },
     });
@@ -150,6 +175,9 @@ describe("verifyCode", () => {
   });
 
   it("returns an error and does not call Supabase for a 5-digit code", async () => {
+    // Given a 5-digit code
+    // When it is submitted
+    // Then Supabase is not called and the 6-digit message shows
     const state = await verifyCode(
       codeState,
       form({ email: "a@b.co", code: "12345" }),
@@ -160,6 +188,9 @@ describe("verifyCode", () => {
   });
 
   it("returns the generic message when the network call throws", async () => {
+    // Given the Supabase call throws
+    // When a valid code is verified
+    // Then the generic message shows
     auth.verifyOtp.mockRejectedValue(new Error("fetch failed"));
     const state = await verifyCode(
       codeState,
@@ -171,6 +202,9 @@ describe("verifyCode", () => {
 
 describe("signOut", () => {
   it("signs out and redirects to /", async () => {
+    // Given a signed-in user
+    // When signOut runs
+    // Then Supabase signs out and it redirects to /
     auth.signOut.mockResolvedValue({ error: null });
     await expect(signOut()).rejects.toMatchObject({ url: "/" });
     expect(auth.signOut).toHaveBeenCalled();

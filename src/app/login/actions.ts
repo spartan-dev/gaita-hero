@@ -21,7 +21,12 @@ export const requestCode = async (
   const next = safeNext(field(form, "next"));
   const email = parseEmail(field(form, "email"));
   if (email === null) {
-    return { ...prev, next, error: AUTH_MESSAGES.invalidEmail };
+    return {
+      step: prev.step,
+      email: "",
+      next,
+      error: AUTH_MESSAGES.invalidEmail,
+    };
   }
 
   try {
@@ -49,7 +54,12 @@ export const verifyCode = async (
   const next = safeNext(field(form, "next"));
   const email = parseEmail(field(form, "email"));
   if (email === null) {
-    return { step: "email", email: "", next, error: AUTH_MESSAGES.invalidEmail };
+    return {
+      step: "email",
+      email: "",
+      next,
+      error: AUTH_MESSAGES.invalidEmail,
+    };
   }
   const token = parseOtp(field(form, "code"));
   if (token === null) {
