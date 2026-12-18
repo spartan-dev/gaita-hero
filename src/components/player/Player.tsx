@@ -27,6 +27,7 @@ import "./player.css";
 type Props = {
   /** Score text to load first. Without it, the player loads the last saved ABC or the first demo. */
   initialSource?: string;
+  savedTitle?: string;
   /** Key for the per-song mp3 offset. */
   songKey: string;
   /** Shows the paste box and the file picker. Defaults to true. */
@@ -87,7 +88,7 @@ const samePanel = (a: PanelInfo, b: PanelInfo): boolean =>
   a.count === b.count;
 
 /** The full practice player: tablature, side panel, controls and setting cards. Browser only. */
-export function Player({ initialSource, songKey, editable = true }: Props) {
+export function Player({ savedTitle, initialSource, songKey, editable = true }: Props) {
   use(browser("The player reads settings from localStorage and uses Web Audio."));
 
   const [settings, setSettings] = useState<PlayerSettings>(() => loadSettings(browserStorage(window)));
@@ -298,7 +299,7 @@ export function Player({ initialSource, songKey, editable = true }: Props) {
             <h1>Gaita Hero</h1>
             <p>Tablatura de digitación para gaita medieval alemana (A/G)</p>
           </div>
-          <div className="song-title">{song?.title ?? ""}</div>
+          <div className="song-title">{savedTitle ?? song?.title ?? ""}</div>
         </div>
       </header>
       <main className="player">

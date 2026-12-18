@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -35,6 +36,7 @@ const SongPlayer = async ({
     <>
       <div className="song-meta">
         <p>por {song.authorName}</p>
+        {isOwner && <Link href={`/songs/${song.id}/edit`}>Editar canción</Link>}
         {isOwner && song.visibility === "private" && (
           <p>
             <span className="badge">Privada</span>
@@ -46,7 +48,7 @@ const SongPlayer = async ({
           </p>
         )}
       </div>
-      <Player initialSource={song.source} songKey={song.id} editable={false} />
+      <Player savedTitle={song.title} initialSource={song.source} songKey={song.id} editable={false} />
     </>
   );
 };

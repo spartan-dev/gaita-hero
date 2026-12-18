@@ -15,6 +15,7 @@ export const UserMenu = async (): Promise<React.JSX.Element> => {
 
   return (
     <div className="site-bar-user">
+      <Link className="site-bar-link" href="/me">Mis canciones</Link>
       <span className="site-bar-name">{displayLabel(user)}</span>
       {user.isAdmin ? <span className="site-bar-badge">Admin</span> : null}
       <form action={signOut}>

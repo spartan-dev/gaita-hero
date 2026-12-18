@@ -84,3 +84,66 @@
   border: 1px solid currentColor;
   border-radius: 4px;
 }
+
+.studio, .studio fieldset, .studio label {
+  display: grid;
+  gap: 16px;
+}
+
+.studio fieldset {
+  padding: 20px;
+  margin: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.studio label {
+  font-weight: 600;
+  gap: 6px;
+}
+
+.studio textarea, .studio input:not([type]) {
+  padding: 10px;
+  background: var(--bg);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.studio .studio-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-height: 44px;
+  gap: 8px;
+}
+
+.studio label.studio-line {
+  justify-content: start;
+  cursor: pointer;
+}
+
+.studio input[type="checkbox"] {
+  accent-color: var(--acc);
+  width: 20px;
+  height: 20px;
+}
+
+.save-song {
+  color: var(--acc-ink);
+  background: var(--acc);
+}
+
+.studio button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.studio [role="alert"] {
+  border-left: 4px solid var(--bad);
+  padding-left: 10px;
+}
