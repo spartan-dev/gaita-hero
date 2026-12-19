@@ -3,6 +3,7 @@ import { getVoice } from "./audio/voices";
 import { DEFAULT_INSTRUMENT_ID, getInstrument } from "./instruments/registry";
 
 export type PlayerSettings = Omit<EngineSettings, "mp3Offset"> & {
+  masterVolume: number;
   zoom: number;
   transpose: number;
   alternatives: string[];
@@ -26,6 +27,7 @@ export const DEFAULT_SETTINGS: PlayerSettings = {
   tuning: 2,
   loop: { on: false, from: 1, to: 2 },
   volumes: { mp3: 0.9, voice: 0.55, metronome: 0.6 },
+  masterVolume: 1,
   zoom: 1,
   transpose: 0,
   alternatives: [],
@@ -81,6 +83,7 @@ const fromV2 = (v: Obj): PlayerSettings => {
       voice: ranged(vol.voice, d.volumes.voice, 0, 1),
       metronome: ranged(vol.metronome, d.volumes.metronome, 0, 1),
     },
+    masterVolume: ranged(v.masterVolume, d.masterVolume, 0, 1),
     zoom: ranged(v.zoom, d.zoom, 0.5, 2),
     transpose: Math.trunc(ranged(v.transpose, d.transpose, -24, 24)),
     alternatives: Array.isArray(v.alternatives) ? v.alternatives.filter((x): x is string => typeof x === "string") : [],

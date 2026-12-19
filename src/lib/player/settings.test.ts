@@ -67,6 +67,18 @@ describe("loadSettings ranges", () => {
     expect([t.zoom, t.speed, t.bpm]).toEqual([2, 1.5, 300]);
   });
 
+  it("preserves the mix and defaults to full output for previous settings", () => {
+    // Given
+    const volumes = { voice: 0.4, metronome: 0.7, mp3: 0.5 };
+    // When
+    const muted = load({ volumes, masterVolume: 0 });
+    // Then
+    expect(muted.volumes).toEqual(volumes);
+    expect(muted.masterVolume).toBe(0);
+    expect(load({ volumes }).masterVolume).toBe(1);
+    expect(load({ masterVolume: 2 }).masterVolume).toBe(1);
+  });
+
   it("clamps volumes to 0..1", () => {
     expect(load({ volumes: { mp3: 1.5, voice: -1, metronome: 0.5 } }).volumes).toEqual({ mp3: 1, voice: 0, metronome: 0.5 });
   });

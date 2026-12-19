@@ -74,7 +74,11 @@ const toEngineSettings = (s: PlayerSettings, songKey: string): EngineSettings =>
   drone: s.drone,
   tuning: s.tuning,
   loop: s.loop,
-  volumes: s.volumes,
+  volumes: {
+    voice: s.volumes.voice * s.masterVolume,
+    metronome: s.volumes.metronome * s.masterVolume,
+    mp3: s.volumes.mp3 * s.masterVolume,
+  },
   mp3Offset: s.mp3Offsets[songKey] ?? 0,
 });
 

@@ -49,11 +49,24 @@ export function Controls({ playing, settings: s, measureCount, onToggle, onRewin
           </button>
         ))}
       </div>
+      <label className="spd">
+        <span>Volumen</span>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={5}
+          value={Math.round(s.masterVolume * 100)}
+          aria-label="Volumen"
+          onChange={(e) => onChange({ masterVolume: Number(e.target.value) / 100 })}
+        />
+        <b>{Math.round(s.masterVolume * 100)}%</b>
+      </label>
       <div className="grp">
         {check("metronome", "Metrónomo")}
         {check("countIn", "Cuenta inicial")}
         {check("voice", "Voz guía")}
-        {check("drone", "Bordón")}
+        {check("drone", "Roncón")}
       </div>
       <div className="grp loop">
         <label className="chip">
