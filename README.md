@@ -53,9 +53,11 @@ Paste a tune in ABC or open a MusicXML file. Gaita Hero turns it into a scrollin
 
 | Tool | Version | Check |
 | --- | --- | --- |
-| Node.js | 20 or later | `node -v` |
+| Node.js | 22 or later | `node -v` |
 | npm | 10 or later | `npm -v` |
 | Docker Desktop | running | `docker info` |
+
+Run `nvm use` in each new terminal from the project root. Run `nvm install` first if the version is missing.
 
 The Supabase CLI comes with the project as an npm package.
 
@@ -64,6 +66,7 @@ The Supabase CLI comes with the project as an npm package.
 ```bash
 git clone https://github.com/spartan-dev/gaita-hero.git
 cd gaita-hero
+nvm use
 npm install
 ```
 
